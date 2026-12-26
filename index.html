@@ -167,6 +167,7 @@
       <p>Putar buketnya, sentuh bunga yang bercahaya</p>
     </header>
     <footer>
+      <p id="judul"></p>
       <button id="mute" style="pointer-events: auto; min-height: 44px">Matikan lagu</button>
       <p id="count">0 dari 7 kenangan ditemukan</p>
     </footer>
@@ -183,7 +184,7 @@
       //  PENGATURAN: CUKUP UBAH BAGIAN INI
       // =====================================================
 
-      // 1. LAGU. Contoh: const LAGU = "lagu.mp3";
+      // 1. LAGU. Boleh lebih dari satu, diputar berurutan
       const LAGU = [
         { src: "lagu/lagu1.m4a", title: "Teman Hidup", artist: "Tulus" },
       ];
@@ -421,20 +422,31 @@
       }
 
       // Aman walaupun bagian PENGATURAN salah ketik: bunga tetap muncul
-      const lagu = typeof LAGU === "string" ? LAGU : "";
+      const daftar = typeof LAGU !== "undefined" && Array.isArray(LAGU) ? LAGU : [];
       const foto = typeof PHOTOS !== "undefined" ? PHOTOS : [];
-      const au = lagu ? new Audio(lagu) : null;
-      if (au) au.loop = true;
+      const au = daftar.length ? new Audio() : null;
       const mb = document.getElementById("mute");
-      mb.onclick = () => {
-        if (!au) return void (mb.textContent = "Lagu belum dipasang");
-        au.paused ? au.play() : au.pause();
-      };
+      const judul = document.getElementById("judul");
+      let ke = 0;
+      function pilih(i) {
+        ke = i % daftar.length;
+        au.src = daftar[ke].src;
+        judul.textContent = "♪ " + daftar[ke].title + " - " + daftar[ke].artist;
+      }
       if (au) {
+        pilih(0);
         au.onplay = () => (mb.textContent = "Matikan lagu");
         au.onpause = () => (mb.textContent = "Nyalakan lagu");
-        au.onerror = () => (mb.textContent = "File lagu tidak ketemu");
+        au.onerror = () => (judul.textContent = "File lagu tidak ketemu: " + daftar[ke].src);
+        au.onended = () => {
+          pilih(ke + 1);
+          au.play().catch(() => {});
+        };
       }
+      mb.onclick = () => {
+        if (!au) return void (mb.textContent = "Lagu belum dipasang");
+        au.paused ? au.play().catch(() => {}) : au.pause();
+      };
 
       // Pembuka: tulisan dulu, lalu bunga naik dari bawah
       let mulai = false;
@@ -442,7 +454,8 @@
       const teks = document.getElementById("teks");
       const tombol = document.getElementById("buka");
       const KALIMAT = ["Hai, kamu", "Aku punya sesuatu", "Spesial buat kamu"];
-      tombol.onclick = () => {
+      intro.onclick = () => {
+        intro.onclick = null; // cukup sekali
         if (au) au.play().catch(() => {}); // harus dipicu sentuhan
         tombol.hidden = true;
         let n = 0;
