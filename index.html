@@ -1,120 +1,513 @@
 <!doctype html>
-<html lang="id"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Buket untukmu</title>
-<meta name="claude:search" content="Buket bunga pink 3D yang bisa diputar. Sentuh bunga yang bercahaya untuk membuka foto kenangan.">
-<link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600&family=Nunito:wght@400;700&display=swap" rel="stylesheet">
-<style>
-:root{color-scheme:dark}
-html,body{margin:0;height:100%;overflow:hidden;background:radial-gradient(circle at 50% 45%,#6b3a68,#1d0f2e 75%);color:#fff0f5;font-family:Nunito,sans-serif}
-canvas{display:block;touch-action:none}
-header,footer{position:fixed;left:0;right:0;text-align:center;pointer-events:none;padding:16px}
-header{top:env(safe-area-inset-top,0px)}footer{bottom:env(safe-area-inset-bottom,0px)}
-h1{font:600 2.2rem 'Dancing Script',cursive;margin:0}
-p{margin:6px 0}
-#box{position:fixed;inset:0;display:none;place-items:center;background:#12081ccc;padding:20px}
-#card{background:#fff7fa;color:#4a1f3c;padding:14px 14px 18px;border-radius:4px;max-width:320px;width:80vw;text-align:center;transform:rotate(-2deg)}
-#card img{width:100%;aspect-ratio:1;object-fit:cover}
-#cap{font:600 1.5rem 'Dancing Script',cursive}
-button{font:700 1rem Nunito,sans-serif;border:0;border-radius:99px;padding:10px 24px;background:#e8558f;color:#fff}
-#card{width:min(80vw,320px,55vh)}
-@media (max-width:480px){header,footer{padding:12px}h1{font-size:1.9rem}p{font-size:.85rem}}
-@media (max-height:500px){header p{display:none}header,footer{padding:6px}h1{font-size:1.5rem}footer p{margin:2px}}
-body{-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
-</style></head><body>
-<header><h1>Buat kamu</h1><p>Putar buketnya, sentuh bunga yang bercahaya</p></header>
-<footer><button id="mute" style="pointer-events:auto;min-height:44px">Matikan lagu</button><p id="count">0 dari 7 kenangan ditemukan</p></footer>
-<div id="box"><div id="card"><img id="img" alt="Foto kenangan"><p id="cap"></p><button id="close">Tutup</button></div></div>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script>
-// Ganti src dengan foto asli dan cap dengan ceritamu
-const PHOTOS=["Pertama kali kenal","Kencan pertama","Senyum favoritku","Hari yang lucu","Jalan-jalan kita","Kamu dan aku","Aku sayang kamu. Makasih sudah ada."].map((cap,i)=>({cap,src:""}));
-function placeholder(i){const c=document.createElement('canvas');c.width=c.height=400;const x=c.getContext('2d');x.fillStyle=`hsl(${330+i*4},70%,80%)`;x.fillRect(0,0,400,400);x.fillStyle='#7a2451';x.font='32px sans-serif';x.textAlign='center';x.fillText('Foto '+(i+1),200,210);return c.toDataURL()}
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <title>Buket untukmu</title>
+    <meta
+      name="claude:search"
+      content="Buket bunga pink 3D yang bisa diputar. Sentuh bunga yang bercahaya untuk membuka foto kenangan."
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600&family=Nunito:wght@400;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        color-scheme: dark;
+      }
+      html,
+      body {
+        margin: 0;
+        height: 100%;
+        overflow: hidden;
+        background: radial-gradient(circle at 50% 45%, #6b3a68, #1d0f2e 75%);
+        color: #fff0f5;
+        font-family: Nunito, sans-serif;
+      }
+      canvas {
+        display: block;
+        touch-action: none;
+      }
+      header,
+      footer {
+        position: fixed;
+        left: 0;
+        right: 0;
+        text-align: center;
+        pointer-events: none;
+        padding: 16px;
+      }
+      header {
+        top: env(safe-area-inset-top, 0px);
+      }
+      footer {
+        bottom: env(safe-area-inset-bottom, 0px);
+      }
+      h1 {
+        font:
+          600 2.2rem "Dancing Script",
+          cursive;
+        margin: 0;
+      }
+      p {
+        margin: 6px 0;
+      }
+      #box {
+        position: fixed;
+        inset: 0;
+        display: none;
+        place-items: center;
+        background: #12081ccc;
+        padding: 20px;
+      }
+      #card {
+        background: #fff7fa;
+        color: #4a1f3c;
+        padding: 14px 14px 18px;
+        border-radius: 4px;
+        max-width: 320px;
+        width: 80vw;
+        text-align: center;
+        transform: rotate(-2deg);
+      }
+      #card img {
+        width: 100%;
+        aspect-ratio: 1;
+        object-fit: cover;
+      }
+      #cap {
+        font:
+          600 1.5rem "Dancing Script",
+          cursive;
+      }
+      button {
+        font:
+          700 1rem Nunito,
+          sans-serif;
+        border: 0;
+        border-radius: 99px;
+        padding: 10px 24px;
+        background: #e8558f;
+        color: #fff;
+      }
+      #card {
+        width: min(80vw, 320px, 55vh);
+      }
+      @media (max-width: 480px) {
+        header,
+        footer {
+          padding: 12px;
+        }
+        h1 {
+          font-size: 1.9rem;
+        }
+        p {
+          font-size: 0.85rem;
+        }
+      }
+      @media (max-height: 500px) {
+        header p {
+          display: none;
+        }
+        header,
+        footer {
+          padding: 6px;
+        }
+        h1 {
+          font-size: 1.5rem;
+        }
+        footer p {
+          margin: 2px;
+        }
+      }
+      body {
+        -webkit-user-select: none;
+        user-select: none;
+        -webkit-tap-highlight-color: transparent;
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <h1>Buat kamu</h1>
+      <p>Putar buketnya, sentuh bunga yang bercahaya</p>
+    </header>
+    <footer>
+      <button id="mute" style="pointer-events: auto; min-height: 44px">Matikan lagu</button>
+      <p id="count">0 dari 7 kenangan ditemukan</p>
+    </footer>
+    <div id="box">
+      <div id="card">
+        <img id="img" alt="Foto kenangan" />
+        <p id="cap"></p>
+        <button id="close">Tutup</button>
+      </div>
+    </div>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script>
+      // =====================================================
+      //  PENGATURAN: CUKUP UBAH BAGIAN INI
+      // =====================================================
 
-const R=new THREE.WebGLRenderer({antialias:true,alpha:true});R.setPixelRatio(Math.min(devicePixelRatio,1.5));document.body.prepend(R.domElement);
-const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(40,1,.1,100);
-scene.add(new THREE.HemisphereLight(0xfff0f8,0x5a2a5e,.85));
-const sun=new THREE.DirectionalLight(0xffffff,.55);sun.position.set(3,6,5);scene.add(sun);
-const bouquet=new THREE.Group();scene.add(bouquet);
-const V=(x,y,z)=>new THREE.Vector3(x,y,z),UP=V(0,1,0),rnd=(a,b)=>a+Math.random()*(b-a);
-const mat=(c,o={})=>new THREE.MeshStandardMaterial(Object.assign({color:c,side:THREE.DoubleSide,roughness:.75},o));
-function petal(){const g=new THREE.PlaneGeometry(1,1,6,6),P=g.attributes.position,C=[];
- for(let i=0;i<P.count;i++){const u=P.getX(i),v=P.getY(i)+.5,w=1.3*Math.pow(v,.45)*(1-.45*Math.pow(v,5))+.08;
-  P.setXYZ(i,u*w,v*(1-.6*u*u*v),-u*u*w*.95+.28*Math.pow(v,4));const k=.68+.36*v;C.push(k,k*(.86+.14*v),k*(.9+.1*v))}
- g.setAttribute('color',new THREE.Float32BufferAttribute(C,3));g.computeVertexNormals();return g}
-const base=petal();
-// satu mawar: kelopak spiral digabung jadi satu geometri
-function rose(){const pos=[],nor=[],col=[],o=new THREE.Object3D();o.rotation.order='YXZ';
- for(let k=0;k<22;k++){const t=k/21;o.rotation.set(-.12+1.2*t*t,k*2.4,0);o.scale.setScalar(.09+.17*Math.sqrt(t));o.position.y=.07*(1-t);o.updateMatrix();
-  const g=base.toNonIndexed().applyMatrix4(o.matrix);pos.push(...g.attributes.position.array);nor.push(...g.attributes.normal.array);col.push(...g.attributes.color.array)}
- const g=new THREE.BufferGeometry();[['position',pos],['normal',nor],['color',col]].forEach(([n,a])=>g.setAttribute(n,new THREE.Float32BufferAttribute(a,3)));return g}
-const roseGeo=rose(),roseMat=mat(0xffffff,{vertexColors:true,emissive:0x2a0c18});
-const dome=(y,a,R)=>{const r=Math.sqrt(1-y*y);return V(Math.cos(a)*r*R,y*R*.68,Math.sin(a)*r*R)};
-function place(o,p,s){o.position.copy(p);o.quaternion.setFromUnitVectors(UP,V(p.x,p.y*2+.4,p.z).normalize());o.rotateY(rnd(0,6.28));o.scale.setScalar(s);o.updateMatrix()}
-const pinks=[0xffc4d6,0xffb3ca,0xffd3df,0xf9a8c2,0xffbdd0],N=170,special=[2,19,38,61,86,113,140];
-const inst=new THREE.InstancedMesh(roseGeo,roseMat,N-7);bouquet.add(inst);
-const flowers=[],hit=[],o=new THREE.Object3D(),c=new THREE.Color();let n=0;
-for(let i=0;i<N;i++){const p=dome(1-(i+.5)/N*.93,i*2.39996,2),sp=special.indexOf(i);
- if(sp<0){place(o,p,rnd(.9,1.08));inst.setMatrixAt(n,o.matrix);inst.setColorAt(n++,c.set(pinks[i%5]));continue}
- const f=new THREE.Group();place(f,p.multiplyScalar(1.06),1);
- f.add(new THREE.Mesh(roseGeo,mat(0xf77fab,{vertexColors:true,emissive:0x4a0f28})));
- const g=new THREE.Mesh(new THREE.SphereGeometry(.05,10,10),new THREE.MeshBasicMaterial({color:0xffe38a}));g.position.y=.27;f.add(g);f.userData.glow=g;
- const h=new THREE.Mesh(new THREE.SphereGeometry(.3,8,8),new THREE.MeshBasicMaterial({visible:false}));h.position.y=.15;h.userData={sp};f.add(h);
- hit.push(h);bouquet.add(f);flowers.push({f,sp,extra:0})}
-hit.push(inst);
-function scatter(geo,m,count,fn){const x=new THREE.InstancedMesh(geo,m,count);for(let i=0;i<count;i++){fn(o,i);x.setMatrixAt(i,o.matrix)}bouquet.add(x)}
-// bunga napas bayi dan daun mengelilingi mawar
-scatter(new THREE.IcosahedronGeometry(.045,0),mat(0xffffff,{emissive:0x555050}),1100,o=>{const a=rnd(0,6.28),r=rnd(1.98,2.45);place(o,V(Math.cos(a)*r,rnd(-.15,.4)-(r-2)*.3,Math.sin(a)*r),rnd(.6,1.2))});
-scatter(base,mat(0x2e5e3a),130,(o,i)=>{const a=i*.4833;o.position.set(Math.cos(a)*1.7,rnd(-.3,0),Math.sin(a)*1.7);o.rotation.set(0,1.5708-a,0,'YXZ');o.rotateX(rnd(1.2,1.8));o.scale.set(.35,rnd(.6,.9),.35);o.updateMatrix()});
-// kertas pendek, terbuka di depan, bertepi emas
-{const g=new THREE.CylinderGeometry(2.3,.48,2.3,72,6,true),P=g.attributes.position,tepi=[];
-for(let i=0;i<P.count;i++){const x=P.getX(i),y=P.getY(i),z=P.getZ(i),a=Math.atan2(x,z),h=(y+1.15)/2.3,k=1+.045*Math.sin(a*11)*h,ny=y+h*h*h*.22*Math.sin(a*5);P.setXYZ(i,x*k,ny,z*k);if(i<73)tepi.push(V(x*k,ny-1.55,z*k))}
-g.computeVertexNormals();const w=new THREE.Mesh(g,mat(0xfbdde7,{emissive:0x24151b,roughness:1}));w.position.y=-1.55;bouquet.add(w);
-bouquet.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(tepi),160,.018,5),mat(0xd4a373,{metalness:.4,roughness:.4})))}
-// pita satin
-const satin=mat(0xffa8c5,{roughness:.3,metalness:.15});
-const tube=(pts,r,m)=>bouquet.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),32,r,8),m));
-const hijau=mat(0x4f8a5b);
-for(let i=0;i<60;i++){const a=i*2.4,r=.1+(i%6)*.05;tube([V(Math.cos(a)*(.6+r*3),-.1,Math.sin(a)*(.6+r*3)),V(Math.cos(a)*r,-2.4,Math.sin(a)*r),V(Math.cos(a)*r*2,-3.5-(i%3)*.1,Math.sin(a)*r*2)],.035,hijau)}
-bouquet.position.y=.35;
-const fall=[],pm=mat(0xffb8d0);
-for(let i=0;i<35;i++){const p=new THREE.Mesh(base,pm);p.scale.setScalar(.13);p.position.set(rnd(-5,5),rnd(-4.5,4.5),rnd(-3,3));scene.add(p);fall.push(p)}
+      // 1. LAGU. Contoh: const LAGU = "lagu.mp3";
+      const lagu = "teman hidup.m4a";
 
-// LAGU: isi dengan alamat file lagumu, misalnya "lagu.mp3"
-const LAGU="";
-const mb=document.getElementById('mute');
-if(LAGU){const au=new Audio(LAGU);au.loop=true;let off=false;
- addEventListener('pointerup',()=>{if(!off)au.play().catch(()=>{})});
- mb.onclick=()=>{off=!off;off?au.pause():au.play();mb.textContent=off?'Nyalakan lagu':'Matikan lagu'}}
-else mb.onclick=()=>{mb.textContent='Lagu belum dipasang'};
+      // 2. FOTO. Isi src, contoh: src: "foto/1.jpg"
+      const foto = [
+        { src: "foto/1.jpeg", cap: "Pertama kali kenal" },
+        { src: "foto/2.jpeg", cap: "Kencan pertama" },
+        { src: "foto/3.jpeg", cap: "Senyum favoritku" },
+        { src: "foto/4.jpeg", cap: "Hari yang lucu" },
+        { src: "foto/5.jpeg", cap: "Jalan-jalan kita" },
+        { src: "foto/6.jpeg", cap: "Kamu dan aku" },
+        { src: "foto/7.jpeg", cap: "Aku sayang kamu. Makasih sudah ada." },
+      ];
+      // =====================================================
+      //  Di bawah ini kode bunga, tidak perlu diubah
+      // =====================================================
+    </script>
+    <script>
+      function placeholder(i) {
+        const c = document.createElement("canvas");
+        c.width = c.height = 400;
+        const x = c.getContext("2d");
+        x.fillStyle = `hsl(${330 + i * 4},70%,80%)`;
+        x.fillRect(0, 0, 400, 400);
+        x.fillStyle = "#7a2451";
+        x.font = "32px sans-serif";
+        x.textAlign = "center";
+        x.fillText("Foto " + (i + 1), 200, 210);
+        return c.toDataURL();
+      }
 
-let rx=.35,ry=0,dist=12,drag=false,moved=0,pinch=0;const pts=new Map(),el=R.domElement;
-el.onpointerdown=e=>{el.setPointerCapture(e.pointerId);pts.set(e.pointerId,[e.clientX,e.clientY]);if(pts.size==1)moved=0;drag=true};
-el.onpointermove=e=>{const o=pts.get(e.pointerId);if(!o)return;const dx=e.clientX-o[0],dy=e.clientY-o[1];pts.set(e.pointerId,[e.clientX,e.clientY]);moved+=Math.abs(dx)+Math.abs(dy);
-  if(pts.size==2){const [a,b]=[...pts.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pinch)zoom(pinch/d);pinch=d}
-  else{ry+=dx*.008;rx=Math.max(-.3,Math.min(1.2,rx+dy*.006))}};
-function end(e){pts.delete(e.pointerId);pinch=0;drag=pts.size>0}
-el.onpointercancel=end;
-el.onpointerup=e=>{end(e);if(moved>8||pts.size)return;
-  const ray=new THREE.Raycaster();ray.setFromCamera({x:e.clientX/innerWidth*2-1,y:1-e.clientY/innerHeight*2},cam);
-  const h=ray.intersectObjects(hit)[0];if(h&&h.object.userData.sp!==undefined)show(h.object.userData.sp)};
-function zoom(k){dist=Math.max(5,Math.min(22,dist*k))}
-el.onwheel=e=>{zoom(1+Math.sign(e.deltaY)*.08)};
+      const R = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+      R.setPixelRatio(Math.min(devicePixelRatio, 1.5));
+      document.body.prepend(R.domElement);
+      const scene = new THREE.Scene(),
+        cam = new THREE.PerspectiveCamera(40, 1, 0.1, 100);
+      scene.add(new THREE.HemisphereLight(0xfff0f8, 0x5a2a5e, 0.85));
+      const sun = new THREE.DirectionalLight(0xffffff, 0.55);
+      sun.position.set(3, 6, 5);
+      scene.add(sun);
+      const bouquet = new THREE.Group();
+      scene.add(bouquet);
+      const V = (x, y, z) => new THREE.Vector3(x, y, z),
+        UP = V(0, 1, 0),
+        rnd = (a, b) => a + Math.random() * (b - a);
+      const mat = (c, o = {}) =>
+        new THREE.MeshStandardMaterial(
+          Object.assign({ color: c, side: THREE.DoubleSide, roughness: 0.75 }, o),
+        );
+      function petal() {
+        const g = new THREE.PlaneGeometry(1, 1, 6, 6),
+          P = g.attributes.position,
+          C = [];
+        for (let i = 0; i < P.count; i++) {
+          const u = P.getX(i),
+            v = P.getY(i) + 0.5,
+            w = 1.3 * Math.pow(v, 0.45) * (1 - 0.45 * Math.pow(v, 5)) + 0.08;
+          P.setXYZ(i, u * w, v * (1 - 0.6 * u * u * v), -u * u * w * 0.95 + 0.28 * Math.pow(v, 4));
+          const k = 0.68 + 0.36 * v;
+          C.push(k, k * (0.86 + 0.14 * v), k * (0.9 + 0.1 * v));
+        }
+        g.setAttribute("color", new THREE.Float32BufferAttribute(C, 3));
+        g.computeVertexNormals();
+        return g;
+      }
+      const base = petal();
+      // satu mawar: kelopak spiral digabung jadi satu geometri
+      function rose() {
+        const pos = [],
+          nor = [],
+          col = [],
+          o = new THREE.Object3D();
+        o.rotation.order = "YXZ";
+        for (let k = 0; k < 22; k++) {
+          const t = k / 21;
+          o.rotation.set(-0.12 + 1.2 * t * t, k * 2.4, 0);
+          o.scale.setScalar(0.09 + 0.17 * Math.sqrt(t));
+          o.position.y = 0.07 * (1 - t);
+          o.updateMatrix();
+          const g = base.toNonIndexed().applyMatrix4(o.matrix);
+          pos.push(...g.attributes.position.array);
+          nor.push(...g.attributes.normal.array);
+          col.push(...g.attributes.color.array);
+        }
+        const g = new THREE.BufferGeometry();
+        [
+          ["position", pos],
+          ["normal", nor],
+          ["color", col],
+        ].forEach(([n, a]) => g.setAttribute(n, new THREE.Float32BufferAttribute(a, 3)));
+        return g;
+      }
+      const roseGeo = rose(),
+        roseMat = mat(0xffffff, { vertexColors: true, emissive: 0x2a0c18 });
+      const dome = (y, a, R) => {
+        const r = Math.sqrt(1 - y * y);
+        return V(Math.cos(a) * r * R, y * R * 0.68, Math.sin(a) * r * R);
+      };
+      function place(o, p, s) {
+        o.position.copy(p);
+        o.quaternion.setFromUnitVectors(UP, V(p.x, p.y * 2 + 0.4, p.z).normalize());
+        o.rotateY(rnd(0, 6.28));
+        o.scale.setScalar(s);
+        o.updateMatrix();
+      }
+      const pinks = [0xffc4d6, 0xffb3ca, 0xffd3df, 0xf9a8c2, 0xffbdd0],
+        N = 170,
+        special = [2, 19, 38, 61, 86, 113, 140];
+      const inst = new THREE.InstancedMesh(roseGeo, roseMat, N - 7);
+      bouquet.add(inst);
+      const flowers = [],
+        hit = [],
+        o = new THREE.Object3D(),
+        c = new THREE.Color();
+      let n = 0;
+      for (let i = 0; i < N; i++) {
+        const p = dome(1 - ((i + 0.5) / N) * 0.93, i * 2.39996, 2),
+          sp = special.indexOf(i);
+        if (sp < 0) {
+          place(o, p, rnd(0.9, 1.08));
+          inst.setMatrixAt(n, o.matrix);
+          inst.setColorAt(n++, c.set(pinks[i % 5]));
+          continue;
+        }
+        const f = new THREE.Group();
+        place(f, p.multiplyScalar(1.06), 1);
+        f.add(new THREE.Mesh(roseGeo, mat(0xf77fab, { vertexColors: true, emissive: 0x4a0f28 })));
+        const g = new THREE.Mesh(
+          new THREE.SphereGeometry(0.05, 10, 10),
+          new THREE.MeshBasicMaterial({ color: 0xffe38a }),
+        );
+        g.position.y = 0.27;
+        f.add(g);
+        f.userData.glow = g;
+        const h = new THREE.Mesh(
+          new THREE.SphereGeometry(0.3, 8, 8),
+          new THREE.MeshBasicMaterial({ visible: false }),
+        );
+        h.position.y = 0.15;
+        h.userData = { sp };
+        f.add(h);
+        hit.push(h);
+        bouquet.add(f);
+        flowers.push({ f, sp, extra: 0 });
+      }
+      hit.push(inst);
+      function scatter(geo, m, count, fn) {
+        const x = new THREE.InstancedMesh(geo, m, count);
+        for (let i = 0; i < count; i++) {
+          fn(o, i);
+          x.setMatrixAt(i, o.matrix);
+        }
+        bouquet.add(x);
+      }
+      // bunga napas bayi dan daun mengelilingi mawar
+      scatter(
+        new THREE.IcosahedronGeometry(0.045, 0),
+        mat(0xffffff, { emissive: 0x555050 }),
+        1100,
+        (o) => {
+          const a = rnd(0, 6.28),
+            r = rnd(1.98, 2.45);
+          place(
+            o,
+            V(Math.cos(a) * r, rnd(-0.15, 0.4) - (r - 2) * 0.3, Math.sin(a) * r),
+            rnd(0.6, 1.2),
+          );
+        },
+      );
+      scatter(base, mat(0x2e5e3a), 130, (o, i) => {
+        const a = i * 0.4833;
+        o.position.set(Math.cos(a) * 1.7, rnd(-0.3, 0), Math.sin(a) * 1.7);
+        o.rotation.set(0, 1.5708 - a, 0, "YXZ");
+        o.rotateX(rnd(1.2, 1.8));
+        o.scale.set(0.35, rnd(0.6, 0.9), 0.35);
+        o.updateMatrix();
+      });
+      // kertas pendek, terbuka di depan, bertepi emas
+      {
+        const g = new THREE.CylinderGeometry(2.3, 0.48, 2.3, 72, 6, true),
+          P = g.attributes.position,
+          tepi = [];
+        for (let i = 0; i < P.count; i++) {
+          const x = P.getX(i),
+            y = P.getY(i),
+            z = P.getZ(i),
+            a = Math.atan2(x, z),
+            h = (y + 1.15) / 2.3,
+            k = 1 + 0.045 * Math.sin(a * 11) * h,
+            ny = y + h * h * h * 0.22 * Math.sin(a * 5);
+          P.setXYZ(i, x * k, ny, z * k);
+          if (i < 73) tepi.push(V(x * k, ny - 1.55, z * k));
+        }
+        g.computeVertexNormals();
+        const w = new THREE.Mesh(g, mat(0xfbdde7, { emissive: 0x24151b, roughness: 1 }));
+        w.position.y = -1.55;
+        bouquet.add(w);
+        bouquet.add(
+          new THREE.Mesh(
+            new THREE.TubeGeometry(new THREE.CatmullRomCurve3(tepi), 160, 0.018, 5),
+            mat(0xd4a373, { metalness: 0.4, roughness: 0.4 }),
+          ),
+        );
+      }
+      // pita satin
+      const satin = mat(0xffa8c5, { roughness: 0.3, metalness: 0.15 });
+      const tube = (pts, r, m) =>
+        bouquet.add(
+          new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 32, r, 8), m),
+        );
+      const hijau = mat(0x4f8a5b);
+      for (let i = 0; i < 60; i++) {
+        const a = i * 2.4,
+          r = 0.1 + (i % 6) * 0.05;
+        tube(
+          [
+            V(Math.cos(a) * (0.6 + r * 3), -0.1, Math.sin(a) * (0.6 + r * 3)),
+            V(Math.cos(a) * r, -2.4, Math.sin(a) * r),
+            V(Math.cos(a) * r * 2, -3.5 - (i % 3) * 0.1, Math.sin(a) * r * 2),
+          ],
+          0.035,
+          hijau,
+        );
+      }
+      bouquet.position.y = 0.35;
+      const fall = [],
+        pm = mat(0xffb8d0);
+      for (let i = 0; i < 35; i++) {
+        const p = new THREE.Mesh(base, pm);
+        p.scale.setScalar(0.13);
+        p.position.set(rnd(-5, 5), rnd(-4.5, 4.5), rnd(-3, 3));
+        scene.add(p);
+        fall.push(p);
+      }
 
-const found=new Set(),box=document.getElementById('box');let timer;
-function show(i){flowers.find(x=>x.sp==i).extra=1;found.add(i);
-  clearTimeout(timer);timer=setTimeout(()=>{document.getElementById('img').src=PHOTOS[i].src||placeholder(i);document.getElementById('cap').textContent=PHOTOS[i].cap;box.style.display='grid'},500);
-  document.getElementById('count').textContent=found.size==7?'Semua kenangan ditemukan. Aku sayang kamu 💗':found.size+' dari 7 kenangan ditemukan'}
-document.getElementById('close').onclick=()=>box.style.display='none';
+      const mb = document.getElementById("mute");
+      if (LAGU) {
+        const au = new Audio(LAGU);
+        au.loop = true;
+        let off = false;
+        addEventListener("pointerup", () => {
+          if (!off) au.play().catch(() => {});
+        });
+        mb.onclick = () => {
+          off = !off;
+          off ? au.pause() : au.play();
+          mb.textContent = off ? "Nyalakan lagu" : "Matikan lagu";
+        };
+      } else
+        mb.onclick = () => {
+          mb.textContent = "Lagu belum dipasang";
+        };
 
-function size(){R.setSize(innerWidth,innerHeight);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();dist=Math.max(12,Math.min(22,7.4/cam.aspect))}
-addEventListener('resize',size);size();
-const clock=new THREE.Clock();let t=0;
-(function loop(){requestAnimationFrame(loop);const dt=Math.min(clock.getDelta(),.05);t+=dt;
-  if(!drag)ry+=dt*.15;bouquet.rotation.set(0,ry,0);
-  cam.position.set(0,Math.sin(rx)*dist,Math.cos(rx)*dist);cam.lookAt(0,0,0);
-  flowers.forEach(o=>{o.f.scale.setScalar(1.12+o.extra*.25);o.f.userData.glow.scale.setScalar(1+Math.sin(t*3+o.sp)*.4)});
-  bouquet.scale.setScalar(.6+.4*(1-Math.pow(1-Math.min(t/2.5,1),3)));
-  fall.forEach((p,i)=>{p.position.y-=dt*(.25+i%5*.07);p.rotation.x+=dt;p.rotation.y+=dt*.7;if(p.position.y<-4.5)p.position.y=4.5});
-  R.render(scene,cam)})();
-</script></body></html>
+      let rx = 0.35,
+        ry = 0,
+        dist = 12,
+        drag = false,
+        moved = 0,
+        pinch = 0;
+      const pts = new Map(),
+        el = R.domElement;
+      el.onpointerdown = (e) => {
+        el.setPointerCapture(e.pointerId);
+        pts.set(e.pointerId, [e.clientX, e.clientY]);
+        if (pts.size == 1) moved = 0;
+        drag = true;
+      };
+      el.onpointermove = (e) => {
+        const o = pts.get(e.pointerId);
+        if (!o) return;
+        const dx = e.clientX - o[0],
+          dy = e.clientY - o[1];
+        pts.set(e.pointerId, [e.clientX, e.clientY]);
+        moved += Math.abs(dx) + Math.abs(dy);
+        if (pts.size == 2) {
+          const [a, b] = [...pts.values()],
+            d = Math.hypot(a[0] - b[0], a[1] - b[1]);
+          if (pinch) zoom(pinch / d);
+          pinch = d;
+        } else {
+          ry += dx * 0.008;
+          rx = Math.max(-0.3, Math.min(1.2, rx + dy * 0.006));
+        }
+      };
+      function end(e) {
+        pts.delete(e.pointerId);
+        pinch = 0;
+        drag = pts.size > 0;
+      }
+      el.onpointercancel = end;
+      el.onpointerup = (e) => {
+        end(e);
+        if (moved > 8 || pts.size) return;
+        const ray = new THREE.Raycaster();
+        ray.setFromCamera(
+          { x: (e.clientX / innerWidth) * 2 - 1, y: 1 - (e.clientY / innerHeight) * 2 },
+          cam,
+        );
+        const h = ray.intersectObjects(hit)[0];
+        if (h && h.object.userData.sp !== undefined) show(h.object.userData.sp);
+      };
+      function zoom(k) {
+        dist = Math.max(5, Math.min(22, dist * k));
+      }
+      el.onwheel = (e) => {
+        zoom(1 + Math.sign(e.deltaY) * 0.08);
+      };
+
+      const found = new Set(),
+        box = document.getElementById("box");
+      let timer;
+      function show(i) {
+        flowers.find((x) => x.sp == i).extra = 1;
+        found.add(i);
+        clearTimeout(timer);
+        timer = setTimeout(() => {
+          document.getElementById("img").src = PHOTOS[i].src || placeholder(i);
+          document.getElementById("cap").textContent = PHOTOS[i].cap;
+          box.style.display = "grid";
+        }, 500);
+        document.getElementById("count").textContent =
+          found.size == 7
+            ? "Semua kenangan ditemukan. Aku sayang kamu 💗"
+            : found.size + " dari 7 kenangan ditemukan";
+      }
+      document.getElementById("close").onclick = () => (box.style.display = "none");
+
+      function size() {
+        R.setSize(innerWidth, innerHeight);
+        cam.aspect = innerWidth / innerHeight;
+        cam.updateProjectionMatrix();
+        dist = Math.max(12, Math.min(22, 7.4 / cam.aspect));
+      }
+      addEventListener("resize", size);
+      size();
+      const clock = new THREE.Clock();
+      let t = 0;
+      (function loop() {
+        requestAnimationFrame(loop);
+        const dt = Math.min(clock.getDelta(), 0.05);
+        t += dt;
+        if (!drag) ry += dt * 0.15;
+        bouquet.rotation.set(0, ry, 0);
+        cam.position.set(0, Math.sin(rx) * dist, Math.cos(rx) * dist);
+        cam.lookAt(0, 0, 0);
+        flowers.forEach((o) => {
+          o.f.scale.setScalar(1.12 + o.extra * 0.25);
+          o.f.userData.glow.scale.setScalar(1 + Math.sin(t * 3 + o.sp) * 0.4);
+        });
+        bouquet.scale.setScalar(0.6 + 0.4 * (1 - Math.pow(1 - Math.min(t / 2.5, 1), 3)));
+        fall.forEach((p, i) => {
+          p.position.y -= dt * (0.25 + (i % 5) * 0.07);
+          p.rotation.x += dt;
+          p.rotation.y += dt * 0.7;
+          if (p.position.y < -4.5) p.position.y = 4.5;
+        });
+        R.render(scene, cam);
+      })();
+    </script>
+  </body>
+</html>
